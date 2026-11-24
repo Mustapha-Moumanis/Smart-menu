@@ -84,7 +84,8 @@ function Lights() {
         <orthographicCamera attach="shadow-camera" args={[-0.8, 0.8, 0.8, -0.8, 0.5, 6]} />
       </directionalLight>
       {/* warm rim light from behind to separate objects from the dark backdrop */}
-      <spotLight position={[-1.4, 1.9, -1.6]} angle={0.55} penumbra={1} intensity={9} color="#ffc98f" />
+      {/* high and far back, so its reflection on the glazed tiles falls off the table */}
+      <spotLight position={[-1.0, 3.2, -2.6]} angle={0.5} penumbra={1} intensity={18} color="#ffc98f" />
       <spotLight position={[1.8, 1.4, -1.2]} angle={0.5} penumbra={1} intensity={4} color="#bcd6ff" />
       <Environment resolution={256} frames={1}>
         <Lightformer form="rect" intensity={2.2} position={[0, 4, 0]} rotation-x={Math.PI / 2} scale={[5, 5, 1]} />
