@@ -107,7 +107,8 @@ code (`tools/dish-models/`, preview and export with `npx vite tools/dish-models`
 until the real pastilla is scanned.
 
 **Hosting:** AR needs the site on HTTPS, and the model files must be public:
-Google's AR viewer downloads the `.glb` itself.
+Google's AR viewer downloads the `.glb` itself. iPhones also expect `.usdz`
+files to be sent as `model/vnd.usdz+zip`; check this once on your host.
 
 ### QR links
 
