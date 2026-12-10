@@ -8,5 +8,13 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     chunkSizeWarningLimit: 1600,
+    rolldownOptions: {
+      input: {
+        // landing page
+        main: 'index.html',
+        // guest menu opened from the table QR code
+        menu: 'menu.html',
+      },
+    },
   },
 })

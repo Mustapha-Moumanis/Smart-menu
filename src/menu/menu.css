@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+
+  --color-paper: #fbf7ef;
+  --color-cream: #f4ecdc;
+  --color-sand: #e9dcc4;
+  --color-line: #e3d6bd;
+  --color-ink: #1d2721;
+  --color-muted: #6c6a5c;
+  --color-zellige: #1d5a41;
+  --color-zellige-deep: #123b2b;
+  --color-brass: #b08a3e;
+  --color-brass-soft: #d9bf86;
+  --color-terracotta: #b04e2c;
+}
+
+:root {
+  color-scheme: light;
+  /* height of the sticky section bar, used to offset anchor scrolling */
+  --bar-h: 3.5rem;
+}
+
+html {
+  background: var(--color-paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* sections stop just below the sticky bar when a tab is tapped.
+   (Set here, not as scroll-padding on <html>: that makes the browser
+   scroll up on every keystroke typed into the search field in the bar.) */
+.menu-section {
+  scroll-margin-top: calc(var(--bar-h) + 0.75rem);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  /* The page scrolls itself when search or filters change the list; without
+     this, Chrome's scroll anchoring also shifts it (by the height of the
+     favourites row that disappears). Chrome reads this from <body>. */
+  overflow-anchor: none;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-brass) 35%, transparent);
+}
+
+/* status-bar strip above the sticky bar on phones with a notch */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--color-zellige-deep);
+  z-index: 40;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

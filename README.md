@@ -1,62 +1,100 @@
-# Smart Menu — plan builder landing page
+# Smart Menu: Garden Fès
 
-A one-section landing page where restaurant owners build their Smart Menu plan
-and watch it come to life on a 3D café table in real time.
+Two pages for **Garden Fès – Coffee & Restaurant**, a garden café-restaurant in
+the Fès medina:
 
-- **Plan & billing** — Starter / Pro / Business, monthly or yearly (−20%).
-- **Branding** — restaurant name, brand colour and menu theme are drawn live onto
-  the guest's phone, the QR table stand (with a real, scannable QR code) and the
-  staff tablet.
-- **Table stands** — clear acrylic, bamboo or brushed steel, plus a table count
-  that drives the one-time hardware price.
-- **Add-ons** — each one appears on the table when switched on: staff tablet
-  (ordering), payment card, language chips, call-a-waiter puck and an analytics
-  hologram.
-- **Live quote** — animated monthly price, savings and a full breakdown, with a
-  free-trial dialog.
+1. **Guest menu** (`menu.html`): the page guests open by scanning the QR code
+   on their table.
+2. **Landing page** (`index.html`): a 3D zellige table scene. Being reworked
+   next to show the real menu.
 
-Drag to orbit, scroll to zoom, click any object (or use the view switcher) to
-fly the camera to it.
+## Guest menu
 
-## Stack
+Mobile-first menu in English and French, prices in Moroccan dirhams.
 
-| Concern | Library |
-| --- | --- |
-| Build | Vite + React 19 + TypeScript |
-| 3D | three.js, @react-three/fiber, @react-three/drei |
-| State | zustand |
-| UI animation | motion |
-| Styling | Tailwind CSS v4 |
-| Icons / fonts | lucide-react, Fontsource (Inter, Fraunces) |
-| QR codes | qrcode |
+- **Header:** restaurant name, short description, location, practical notes
+  (cash only, Wi-Fi, dogs), table number from the QR link and an EN/FR switch.
+- **Sections:** breakfast & brunch, soups & starters, tagines, couscous, Fès
+  specialities, pizza, desserts, coffee/tea/juices.
+- **Navigation:** sticky section tabs that follow the scroll, plus a search
+  that matches dish names and ingredients in both languages ("poulet" finds
+  the chicken in English too).
+- **Filters:** vegetarian, spicy and house favourite. The same badges appear
+  on the dishes.
+- **Dish details:** a sheet that slides up with the full description, serving
+  size, availability and allergens. Close it by dragging down, tapping outside
+  or pressing Escape.
+- **Footer:** location, good-to-know notes, a Tripadvisor review link and
+  Instagram.
 
-The 3D models are built from code (no GLTF files), and every screen and print
-texture is painted onto a 2D canvas, so the page needs no external assets and
-works offline.
+### Editing the menu
+
+Everything comes from one file: **`src/data/menu.ts`**.
+
+- **Change a dish or a price:** edit its entry. Each text has `en` and `fr`.
+- **Add a photo:** put the image in `public/menu-photos/` and add
+  `photo: 'harira.jpg'` to the dish. Dishes without a photo show a zellige
+  tile drawing instead.
+- **Badges:** `tags: ['vegetarian' | 'spicy' | 'chef']` (`chef` shows as
+  "House favourite").
+- **Other dish fields:** `allergens`, `serves` (e.g. 2 or 4), and `note`
+  (e.g. "In season").
+- **Restaurant details:** the `RESTAURANT` block. `phone`, `hours` and
+  `address` are optional and only shown once filled in.
+
+### QR links
+
+Open the menu with a table number and, optionally, a language:
+
+```
+https://<your-site>/menu.html?table=12
+https://<your-site>/menu.html?table=12&lang=fr
+```
+
+Without `lang`, the menu uses the guest's last choice, then their phone's
+language, then English.
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check + production build into dist/
+npm run dev        # http://localhost:5173/menu.html and http://localhost:5173/
+npm run build      # type-check + production build of both pages into dist/
 npm run preview    # serve the production build
 ```
+
+## Stack
+
+| Concern | Library |
+| --- | --- |
+| Build | Vite (two pages) + React 19 + TypeScript |
+| Styling | Tailwind CSS v4 |
+| UI animation | motion |
+| Icons / fonts | lucide-react, Fontsource (Inter, Fraunces) |
+| 3D (landing) | three.js, @react-three/fiber, @react-three/drei |
+| State (landing) | zustand |
+| QR codes (landing) | qrcode |
 
 ## Where things live
 
 ```
+menu.html                        guest menu entry
+index.html                       landing page entry
+public/menu-photos/              dish photos (optional)
 src/
-  data/catalog.ts            plans, add-ons, materials, pricing rules  ← edit prices here
-  store/configurator.ts      zustand store shared by the UI and the 3D scene
-  components/
-    PlanCustomizer.tsx       the section: headline, 3D viewport, view switcher
-    configurator/Panel.tsx   the four configuration steps
-    configurator/Summary.tsx live price, breakdown and trial dialog
-    three/Scene.tsx          canvas, lights, camera rig, object placement
-    three/layout.ts          object positions + camera presets per view
-    three/QrStand.tsx        QR table tent (3 materials)
-    three/Devices.tsx        guest phone, staff tablet, payment card
-    three/Props.tsx          waiter puck, hologram, language chips, cup, plant
-    three/textures/draw.ts   canvas painters for screens, QR card, wood grain
+  data/menu.ts                   the restaurant and its menu  ← edit here
+  menu/
+    MenuApp.tsx                  page: search, filters, sections, scroll-following tabs
+    i18n.ts                      English/French labels, prices, language detection
+    menu.css                     colours and fonts of the menu
+    components/
+      Hero.tsx                   header with name, notes and language switch
+      CategoryBar.tsx            sticky section tabs and search field
+      DishCard.tsx               dish rows, badges, house favourites row
+      DishSheet.tsx              dish details sheet
+      Footer.tsx                 location, notes, review and Instagram links
+      art.tsx                    zellige pattern and dish drawings
+      decor.tsx                  star mark, diamond band, photo-or-drawing
+  data/catalog.ts                landing: plans and pricing
+  components/                    landing: 3D scene and configurator
 ```
