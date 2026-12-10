@@ -1,21 +1,6 @@
 @import 'tailwindcss';
 
-@theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
-
-  --color-paper: #fbf7ef;
-  --color-cream: #f4ecdc;
-  --color-sand: #e9dcc4;
-  --color-line: #e3d6bd;
-  --color-ink: #1d2721;
-  --color-muted: #6c6a5c;
-  --color-zellige: #1d5a41;
-  --color-zellige-deep: #123b2b;
-  --color-brass: #b08a3e;
-  --color-brass-soft: #d9bf86;
-  --color-terracotta: #b04e2c;
-}
+@import '../styles/tokens.css';
 
 :root {
   color-scheme: light;

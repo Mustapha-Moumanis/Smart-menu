@@ -1,45 +1,76 @@
-import { useConfigurator } from './store/configurator'
-import { PlanCustomizer } from './components/PlanCustomizer'
+import { useEffect } from 'react'
+import { RESTAURANT } from './data/menu'
+import { menuHref } from './lib/links'
+import { GOOD_TO_KNOW_LABELS, ui } from './menu/i18n'
+import { LangSwitch } from './menu/components/Hero'
+import { InstagramIcon, StarMark } from './menu/components/decor'
+import { useLanding } from './store/landing'
+import { GardenSection } from './landing/GardenSection'
+import { landing } from './landing/strings'
 
-function Logo() {
-  const brand = useConfigurator((s) => s.brandColor)
+function SiteHeader() {
+  const lang = useLanding((s) => s.lang)
+  const setLang = useLanding((s) => s.setLang)
+  const t = landing(lang)
   return (
-    <a href="#build-your-plan" className="flex items-center gap-2.5" aria-label="Smart Menu home">
-      <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <rect width="32" height="32" rx="9" fill={brand} className="transition-[fill] duration-500" />
-        <g fill="#fff">
-          <rect x="7" y="7" width="7.5" height="7.5" rx="2" />
-          <rect x="17.5" y="7" width="7.5" height="7.5" rx="2" />
-          <rect x="7" y="17.5" width="7.5" height="7.5" rx="2" />
-          <rect x="17.5" y="17.5" width="3.2" height="3.2" rx="1" />
-          <rect x="21.8" y="21.8" width="3.2" height="3.2" rx="1" />
-        </g>
-      </svg>
-      <span className="font-display text-lg font-semibold tracking-tight text-stone-50">Smart Menu</span>
-    </a>
+    <header className="relative z-30 border-b border-paper/10 bg-night/90 backdrop-blur">
+      <div className="flex h-16 items-center justify-between gap-3 px-5 sm:px-8">
+        <a href="#top" className="flex min-w-0 items-center gap-2.5">
+          <StarMark size={30} className="shrink-0 text-brass-soft" />
+          <span className="font-display truncate text-xl font-medium tracking-tight">{RESTAURANT.name}</span>
+        </a>
+        <nav className="flex items-center gap-1.5">
+          <a
+            href={menuHref({ lang })}
+            className="hidden rounded-full px-3 py-2 text-sm font-medium text-paper/75 transition hover:text-paper sm:block"
+          >
+            {t.menuNav}
+          </a>
+          {RESTAURANT.instagram && (
+            <a
+              href={RESTAURANT.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t.instagram}
+              className="grid size-10 place-items-center rounded-full text-paper/75 transition hover:text-paper"
+            >
+              <InstagramIcon className="size-5" />
+            </a>
+          )}
+          <LangSwitch lang={lang} onLang={setLang} label={t.language} />
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+function SiteFooter() {
+  const lang = useLanding((s) => s.lang)
+  return (
+    <footer className="border-t border-paper/10">
+      <div className="flex flex-col gap-2 px-5 py-6 text-[13px] text-paper/60 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p>
+          {RESTAURANT.name}, {RESTAURANT.tagline[lang]}. {RESTAURANT.location[lang]}.
+        </p>
+        <p>{RESTAURANT.goodToKnow.map((k) => GOOD_TO_KNOW_LABELS[k][lang]).join(' · ')}</p>
+        <p className="text-paper/40">{ui(lang).madeWith}</p>
+      </div>
+    </footer>
   )
 }
 
 export default function App() {
+  const lang = useLanding((s) => s.lang)
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
   return (
-    <div className="min-h-dvh bg-canvas font-sans text-stone-100">
-      <header className="relative z-30 flex h-16 items-center justify-between border-b border-white/[0.06] bg-canvas/80 px-5 backdrop-blur sm:px-8">
-        <Logo />
-        <nav className="flex items-center gap-1 text-sm">
-          <a href="#build-your-plan" className="hidden rounded-full px-3 py-2 text-stone-400 transition hover:text-stone-100 sm:block">
-            Pricing
-          </a>
-          <a href="mailto:hello@smartmenu.app" className="hidden rounded-full px-3 py-2 text-stone-400 transition hover:text-stone-100 sm:block">
-            Talk to sales
-          </a>
-          <a href="#build-your-plan" className="ml-1 rounded-full bg-white/[0.07] px-4 py-2 font-medium text-stone-100 ring-1 ring-white/10 transition hover:bg-white/[0.12]">
-            Sign in
-          </a>
-        </nav>
-      </header>
+    <div id="top" className="min-h-dvh bg-night font-sans text-paper">
+      <SiteHeader />
       <main>
-        <PlanCustomizer />
+        <GardenSection />
       </main>
+      <SiteFooter />
     </div>
   )
 }

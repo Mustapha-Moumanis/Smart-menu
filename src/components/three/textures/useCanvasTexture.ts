@@ -4,8 +4,11 @@ import * as THREE from 'three'
 // Canvas text needs the web fonts loaded first, otherwise the first draw uses
 // a fallback font and never gets redrawn. One shared promise for the app.
 const FONT_FACES = [
+  '500 40px "Fraunces Variable"',
   '600 40px "Fraunces Variable"',
+  'italic 400 40px "Fraunces Variable"',
   '400 40px "Inter Variable"',
+  '500 40px "Inter Variable"',
   '600 40px "Inter Variable"',
   '700 40px "Inter Variable"',
 ]

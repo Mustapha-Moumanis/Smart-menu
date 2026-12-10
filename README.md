@@ -5,8 +5,27 @@ the Fès medina:
 
 1. **Guest menu** (`menu.html`): the page guests open by scanning the QR code
    on their table.
-2. **Landing page** (`index.html`): a 3D zellige table scene. Being reworked
-   next to show the real menu.
+2. **Landing page** (`index.html`): the restaurant's front page, built around
+   a 3D garden table that shows the real menu.
+
+## Landing page
+
+- **Intro:** location, headline, short description, a button to the full menu
+  and the Tripadvisor reviews.
+- **3D table:** a round green zellige table in the garden at night, with a
+  phone, the QR code stand of table 7, a mint-tea tray and a plant. Drag to
+  turn around it, scroll to zoom, click an object to look at it closely. The
+  buttons under the scene switch between four views: table, menu, QR code and
+  mint tea.
+- **Live menu on the phone:** the phone screen is drawn from the same menu data
+  as the guest page. Picking a section in the "What's on the table" panel shows
+  it on the phone.
+- **QR code:** the code on the stand opens the guest menu of this site for
+  table 7.
+- **English/French:** the switch in the header changes the page, the panel and
+  the phone screen. The choice is shared with the guest menu.
+- **Without WebGL:** a simple drawing replaces the 3D scene; the rest of the
+  page works the same.
 
 ## Guest menu
 
@@ -93,8 +112,25 @@ src/
       DishCard.tsx               dish rows, badges, house favourites row
       DishSheet.tsx              dish details sheet
       Footer.tsx                 location, notes, review and Instagram links
-      art.tsx                    zellige pattern and dish drawings
+      art.tsx                    zellige pattern and dish drawings (SVG)
       decor.tsx                  star mark, diamond band, photo-or-drawing
-  data/catalog.ts                landing: plans and pricing
-  components/                    landing: 3D scene and configurator
+    art-data.ts                  tile colours, dish drawings and canvas painters
+                                 shared by the menu page and the 3D phone
+  styles/tokens.css              colours and fonts shared by both pages
+  App.tsx                        landing: header, garden section, footer
+  landing/
+    GardenSection.tsx            intro, 3D stage, view buttons, menu panel
+    Garden.tsx                   leaves and string lights behind the table
+    strings.ts                   English/French texts of the landing page
+  store/landing.ts               landing state: language, section, camera view
+  lib/links.ts                   links to the guest menu (and the QR code URL)
+  components/three/
+    Scene.tsx                    canvas, lights, camera views
+    layout.ts                    where each object sits; camera positions
+    Table.tsx                    the zellige table
+    Devices.tsx                  the phone showing the menu
+    QrStand.tsx                  cedar QR code stand
+    TeaSet.tsx                   brass tray, teapot and tea glasses
+    Props.tsx                    the plant
+    textures/draw.ts             canvas drawings: phone screen, QR card, wood
 ```

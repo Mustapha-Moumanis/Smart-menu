@@ -84,7 +84,7 @@ export function Hero({ lang, table, onLang }: Props) {
   )
 }
 
-function LangSwitch({ lang, onLang, label }: { lang: Lang; onLang: (l: Lang) => void; label: string }) {
+export function LangSwitch({ lang, onLang, label }: { lang: Lang; onLang: (l: Lang) => void; label: string }) {
   return (
     <div role="group" aria-label={label} className="flex rounded-full bg-paper/10 p-0.5 ring-1 ring-paper/15">
       {LANGS.map((l) => {
