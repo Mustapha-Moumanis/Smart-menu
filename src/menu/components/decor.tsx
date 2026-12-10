@@ -1,6 +1,7 @@
 import { Banknote, CalendarCheck, Dog, Wifi, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import type { Category, Dish, GoodToKnow } from '../../data/menu'
+import { modelUrl } from '../ar'
 import { DishArt, useSvgId } from './art'
 
 export const GOOD_TO_KNOW_ICONS: Record<GoodToKnow, LucideIcon> = {
@@ -105,13 +106,17 @@ interface DishImageProps {
   className?: string
 }
 
-/** The dish photo, or the zellige placeholder when there is none (or it fails to load). */
+/**
+ * The dish photo, else a picture of its 3D model, else the zellige placeholder
+ * (also used when the picture fails to load).
+ */
 export function DishImage({ dish, category, aspect = 1, tile, medallion, className }: DishImageProps) {
   const [failed, setFailed] = useState(false)
-  if (dish.photo && !failed) {
+  const src = dish.photo ? photoUrl(dish.photo) : dish.model?.poster ? modelUrl(dish.model.poster) : null
+  if (src && !failed) {
     return (
       <img
-        src={photoUrl(dish.photo)}
+        src={src}
         alt=""
         loading="lazy"
         decoding="async"

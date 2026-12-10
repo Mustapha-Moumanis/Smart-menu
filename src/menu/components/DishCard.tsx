@@ -1,6 +1,7 @@
 import { Flame, Heart, Leaf, type LucideIcon } from 'lucide-react'
 import type { Category, Dish, Lang, Tag } from '../../data/menu'
 import { TAG_LABELS, formatPrice, ui } from '../i18n'
+import { ModelChip } from './DishModel'
 import { DishImage } from './decor'
 
 export const TAG_STYLE: Record<Tag, { icon: LucideIcon; tone: string }> = {
@@ -72,6 +73,7 @@ export function DishCard({ dish, category, lang, onOpen }: CardProps) {
         </span>
         <span className="relative size-[6.25rem] shrink-0 self-center overflow-hidden rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-black/5 transition-transform duration-200 group-active:scale-[0.97]">
           <DishImage dish={dish} category={category} />
+          {dish.model && <ModelChip lang={lang} />}
         </span>
       </button>
     </li>
@@ -104,8 +106,9 @@ export function Featured({ lang, items, onOpen }: FeaturedProps) {
                 onClick={(e) => onOpen(dish, category, e.currentTarget)}
                 className="group block w-full text-left outline-none focus-visible:rounded-2xl focus-visible:ring-2 focus-visible:ring-zellige/40"
               >
-                <span className="block aspect-[5/4] overflow-hidden rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-black/5 transition-transform duration-200 group-active:scale-[0.98]">
+                <span className="relative block aspect-[5/4] overflow-hidden rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-black/5 transition-transform duration-200 group-active:scale-[0.98]">
                   <DishImage dish={dish} category={category} aspect={1.25} tile={24} medallion={25} />
+                  {dish.model && <ModelChip lang={lang} />}
                 </span>
                 <span className="mt-2 line-clamp-2 block font-display text-[15.5px] leading-snug font-semibold">
                   {dish.name[lang]}

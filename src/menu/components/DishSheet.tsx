@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import type { Category, Dish, Lang } from '../../data/menu'
 import { ALLERGEN_LABELS, formatPrice, ui } from '../i18n'
 import { TagPill } from './DishCard'
+import { DishModelView, ViewOnTable, useDishModel } from './DishModel'
 import { DishImage } from './decor'
 
 export interface OpenDish {
@@ -47,6 +48,7 @@ function Sheet({ lang, item, onClose }: { lang: Lang; item: OpenDish; onClose: (
   const reduced = useReducedMotion()
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = `dish-${dish.id}-title`
+  const model3d = useDishModel(dish.model)
 
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true })
@@ -80,15 +82,22 @@ function Sheet({ lang, item, onClose }: { lang: Lang; item: OpenDish; onClose: (
           if (info.offset.y > 110 || info.velocity.y > 600) onClose()
         }}
       >
-        {/* picture doubles as the drag handle */}
+        {/* picture doubles as the drag handle; a 3D dish turns under the finger instead */}
         <div
-          className="relative shrink-0 touch-none select-none"
-          onPointerDown={(e) => drag.start(e)}
+          className={`relative shrink-0 select-none ${dish.model ? '' : 'touch-none'}`}
+          onPointerDown={dish.model ? undefined : (e) => drag.start(e)}
         >
-          <div className="aspect-[16/10] w-full overflow-hidden">
-            <DishImage dish={dish} category={category} aspect={1.6} tile={22} medallion={24} />
+          <div className={`${dish.model ? 'aspect-[4/3]' : 'aspect-[16/10]'} w-full overflow-hidden`}>
+            {dish.model ? (
+              <DishModelView state={model3d} dish={dish} category={category} lang={lang} />
+            ) : (
+              <DishImage dish={dish} category={category} aspect={1.6} tile={22} medallion={24} />
+            )}
           </div>
-          <span className="absolute top-2.5 left-1/2 h-1.5 w-11 -translate-x-1/2 rounded-full bg-white/80 shadow-sm" />
+          {dish.model && (
+            <div className="absolute inset-x-0 top-0 h-10 touch-none" onPointerDown={(e) => drag.start(e)} />
+          )}
+          <span className="pointer-events-none absolute top-2.5 left-1/2 h-1.5 w-11 -translate-x-1/2 rounded-full bg-white/80 shadow-sm ring-1 ring-black/5" />
           <button
             ref={closeRef}
             type="button"
@@ -129,6 +138,8 @@ function Sheet({ lang, item, onClose }: { lang: Lang; item: OpenDish; onClose: (
               {dish.tags?.map((tag) => <TagPill key={tag} tag={tag} lang={lang} />)}
             </div>
           )}
+
+          {dish.model && <ViewOnTable state={model3d} lang={lang} />}
 
           <p className="mt-4 text-[15.5px] leading-relaxed text-ink/85">{dish.description[lang]}</p>
 

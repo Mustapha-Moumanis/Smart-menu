@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dish model generator</title>
+    <style>
+      body { margin: 0; font: 14px/1.5 system-ui, sans-serif; background: #f4ecdc; color: #1d2721; }
+      header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; }
+      button { font: inherit; padding: 8px 14px; border-radius: 999px; border: 0; background: #123b2b; color: #fbf7ef; cursor: pointer; }
+      #stats { color: #6c6a5c; }
+      canvas { display: block; width: 100%; height: calc(100vh - 62px); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Chicken pastilla (stand-in model)</strong>
+      <button id="glb" type="button">Download GLB</button>
+      <button id="usdz" type="button">Download USDZ</button>
+      <span id="stats"></span>
+    </header>
+    <canvas id="view"></canvas>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

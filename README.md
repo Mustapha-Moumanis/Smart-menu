@@ -43,6 +43,8 @@ Mobile-first menu in English and French, prices in Moroccan dirhams.
 - **Dish details:** a sheet that slides up with the full description, serving
   size, availability and allergens. Close it by dragging down, tapping outside
   or pressing Escape.
+- **3D dishes:** some dishes can be turned in 3D and placed on the guest's
+  table with the phone camera (see below).
 - **Footer:** location, good-to-know notes, a Tripadvisor review link and
   Instagram.
 
@@ -60,6 +62,52 @@ Everything comes from one file: **`src/data/menu.ts`**.
   (e.g. "In season").
 - **Restaurant details:** the `RESTAURANT` block. `phone`, `hours` and
   `address` are optional and only shown once filled in.
+
+### 3D dishes: "View on my table"
+
+A dish with a 3D model gets a **3D** mark in the list. Its details sheet shows
+the dish in 3D (drag to turn it) and a **View on my table** button that opens
+the phone's camera and puts the dish on the table at its real size. No app to
+install:
+
+| Device | What opens |
+| --- | --- |
+| Android (Chrome, Samsung Internet…) | Google's AR viewer (Scene Viewer); in-browser WebXR as a backup |
+| iPhone / iPad (Safari, Chrome…) | Apple's AR Quick Look, with the `.usdz` file |
+| Phone without AR, computer | The 3D view only, with a short note |
+
+The guest can move and turn the dish on the table but not resize it
+(`ar-scale="fixed"`). This runs on [model-viewer](https://github.com/google/model-viewer)
+(Google, open source, Apache 2.0). It loads only when a guest opens a 3D dish,
+so the menu stays as light as before.
+
+**Adding a dish in 3D:** put its files in `public/models/` and add to the dish:
+
+```ts
+model: { glb: 'harira.glb', usdz: 'harira.usdz', poster: 'harira.webp' },
+```
+
+- `glb`: the 3D model, **in metres** (a 30 cm plate is 0.3 wide), resting on
+  the ground at its centre. Aim for under 3 MB: textures up to 2048 px,
+  under ~50,000 triangles.
+- `usdz`: the same model for iPhone and iPad. Optional (the phone can convert
+  the GLB itself), but a ready-made file opens faster and more reliably.
+- `poster`: a picture of the model, shown while it loads and as the dish
+  picture in the list when there's no photo.
+
+**Realistic models:** scan the real dish (photogrammetry). Take 60–120 sharp
+photos all around it in soft, even light, process them with a scanning app or
+program that exports GLB and USDZ, then trim the model, set it to real size
+and lighten it (for example with the free `gltf-transform` tool). Matte dishes
+(pastilla, couscous, bread) scan best; shiny sauces, soups and glasses are
+hard.
+
+The chicken pastilla is the first dish in 3D. Its model is a stand-in drawn in
+code (`tools/dish-models/`, preview and export with `npx vite tools/dish-models`)
+until the real pastilla is scanned.
+
+**Hosting:** AR needs the site on HTTPS, and the model files must be public:
+Google's AR viewer downloads the `.glb` itself.
 
 ### QR links
 
@@ -91,6 +139,7 @@ npm run preview    # serve the production build
 | UI animation | motion |
 | Icons / fonts | lucide-react, Fontsource (Inter, Fraunces) |
 | 3D (landing) | three.js, @react-three/fiber, @react-three/drei |
+| 3D and AR dishes (menu) | @google/model-viewer |
 | State (landing) | zustand |
 | QR codes (landing) | qrcode |
 
@@ -100,6 +149,8 @@ npm run preview    # serve the production build
 menu.html                        guest menu entry
 index.html                       landing page entry
 public/menu-photos/              dish photos (optional)
+public/models/                   3D dishes: .glb, .usdz and poster
+tools/dish-models/               stand-in pastilla model and its exporter
 src/
   data/menu.ts                   the restaurant and its menu  ← edit here
   menu/
@@ -111,6 +162,8 @@ src/
       CategoryBar.tsx            sticky section tabs and search field
       DishCard.tsx               dish rows, badges, house favourites row
       DishSheet.tsx              dish details sheet
+      DishModel.tsx              3D dish view, "View on my table" button, 3D mark
+    ar.ts                        loads model-viewer, model file paths
       Footer.tsx                 location, notes, review and Instagram links
       art.tsx                    zellige pattern and dish drawings (SVG)
       decor.tsx                  star mark, diamond band, photo-or-drawing

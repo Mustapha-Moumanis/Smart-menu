@@ -68,6 +68,20 @@ export interface Dish {
   photo?: string
   /** Placeholder drawing; defaults to the category's. */
   art?: Art
+  /** 3D model for "View on my table". */
+  model?: DishModel
+}
+
+/**
+ * A dish in 3D, modelled at real size (1 unit = 1 metre), files in `public/models/`.
+ */
+export interface DishModel {
+  /** glTF binary: the 3D view on the page and AR on Android. */
+  glb: string
+  /** USDZ for AR on iPhone and iPad (made on the phone from the GLB when missing). */
+  usdz?: string
+  /** Picture of the model, shown while the 3D view loads and as the dish picture. */
+  poster?: string
 }
 
 export interface Category {
@@ -360,6 +374,7 @@ export const MENU: Category[] = [
         price: 70,
         tags: ['chef'],
         allergens: ['gluten', 'eggs', 'nuts', 'milk'],
+        model: { glb: 'pastilla-chicken.glb', usdz: 'pastilla-chicken.usdz', poster: 'pastilla-chicken.webp' },
       },
       {
         id: 'pastilla-seafood',
