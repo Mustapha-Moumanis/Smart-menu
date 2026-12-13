@@ -131,6 +131,15 @@ npm run build      # type-check + production build of both pages into dist/
 npm run preview    # serve the production build
 ```
 
+## Deployment
+
+The site is published on GitHub Pages by `.github/workflows/deploy-pages.yml`
+every time `main` changes (it can also be started by hand from the Actions tab):
+https://mustapha-moumanis.github.io/Smart-menu/ (guest menu: `menu.html`).
+
+One-time setup: in the repository's Settings → Pages, set "Build and
+deployment → Source" to **GitHub Actions**.
+
 ## Stack
 
 | Concern | Library |
