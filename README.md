@@ -72,9 +72,15 @@ install:
 
 | Device | What opens |
 | --- | --- |
-| Android (Chrome, Samsung Internet…) | Google's AR viewer (Scene Viewer); in-browser WebXR as a backup |
+| Android (Chrome, Samsung Internet…) | The camera view right in the page (WebXR); Google's AR viewer (Scene Viewer) as a backup |
 | iPhone / iPad (Safari, Chrome…) | Apple's AR Quick Look, with the `.usdz` file |
 | Phone without AR, computer | The 3D view only, with a short note |
+
+Android needs **Google Play Services for AR** (free on the Play Store; the
+phone must be on [Google's list](https://developers.google.com/ar/devices)).
+If the camera view can't open, the guest comes back to the same dish with a
+link to install it and a **Try again** button, rather than the page reloading
+in a loop.
 
 The guest can move and turn the dish on the table but not resize it
 (`ar-scale="fixed"`). This runs on [model-viewer](https://github.com/google/model-viewer)

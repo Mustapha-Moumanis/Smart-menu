@@ -48,7 +48,7 @@ function Sheet({ lang, item, onClose }: { lang: Lang; item: OpenDish; onClose: (
   const reduced = useReducedMotion()
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = `dish-${dish.id}-title`
-  const model3d = useDishModel(dish.model)
+  const model3d = useDishModel(dish.model, dish.id)
 
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true })

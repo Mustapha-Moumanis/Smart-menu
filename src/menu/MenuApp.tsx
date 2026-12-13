@@ -3,6 +3,7 @@ import type { Category, Dish, Lang, Tag } from '../data/menu'
 import { MENU, RESTAURANT } from '../data/menu'
 import { CategoryBar } from './components/CategoryBar'
 import { DishCard, Featured, TAG_STYLE } from './components/DishCard'
+import { takeArReturn } from './ar'
 import { DishSheet, type OpenDish } from './components/DishSheet'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
@@ -29,13 +30,23 @@ function matches(dish: Dish, tokens: string[], tags: Tag[]) {
   return tokens.every((tok) => text.includes(tok))
 }
 
+/** The dish to show again when a failed AR launch (or a retry) reloaded the page. */
+function reopenAfterAr(): OpenDish | null {
+  const id = takeArReturn()
+  for (const category of MENU) {
+    const dish = category.dishes.find((d) => d.id === id)
+    if (dish) return { dish, category }
+  }
+  return null
+}
+
 export default function MenuApp() {
   const [lang, setLang] = useState<Lang>(initialLang)
   const [table] = useState(initialTable)
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [tags, setTags] = useState<Tag[]>([])
-  const [open, setOpen] = useState<OpenDish | null>(null)
+  const [open, setOpen] = useState<OpenDish | null>(reopenAfterAr)
   const opener = useRef<HTMLElement | null>(null)
   const barAnchor = useRef<HTMLDivElement>(null)
   const t = ui(lang)

@@ -1,7 +1,19 @@
 import { Box, LoaderCircle, Rotate3d, Ruler, ScanLine, Smartphone, TriangleAlert } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Category, Dish, DishModel, Lang } from '../../data/menu'
-import { isHandheld, loadModelViewer, modelUrl, type ModelViewerElement } from '../ar'
+import {
+  PLAY_SERVICES_FOR_AR,
+  arViewerFailed,
+  isAndroid,
+  isArFallback,
+  isHandheld,
+  loadModelViewer,
+  markArViewerFailed,
+  modelUrl,
+  rememberArDish,
+  retryAr,
+  type ModelViewerElement,
+} from '../ar'
 import { ui } from '../i18n'
 import { DishImage } from './decor'
 
@@ -9,13 +21,13 @@ import { DishImage } from './decor'
  * Loads model-viewer and follows one dish model: loading, whether this phone
  * can open the camera view, and the model's real width.
  */
-export function useDishModel(model: DishModel | undefined) {
+export function useDishModel(model: DishModel | undefined, dishId: string) {
   const [lib, setLib] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
   const [el, setEl] = useState<ModelViewerElement | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [canAR, setCanAR] = useState(false)
-  const [arFailed, setArFailed] = useState(false)
+  const [arFailed, setArFailed] = useState(arViewerFailed)
   const [widthCm, setWidthCm] = useState<number | null>(null)
 
   useEffect(() => {
@@ -34,6 +46,8 @@ export function useDishModel(model: DishModel | undefined) {
   useEffect(() => {
     if (!el) return
     const check = () => setCanAR(el.canActivateAR)
+    // model-viewer announces a failure before it settles on its next AR mode
+    const checkSoon = () => window.setTimeout(check, 100)
     const onLoad = () => {
       setLoaded(true)
       check()
@@ -44,26 +58,41 @@ export function useDishModel(model: DishModel | undefined) {
     const onStatus = (e: Event) => {
       if ((e as CustomEvent<{ status: string }>).detail.status === 'failed') {
         setArFailed(true)
-        check() // model-viewer may fall back to another AR mode
+        checkSoon() // model-viewer may fall back to another AR mode
       }
+    }
+    // Google's AR viewer couldn't open and Chrome came back without reloading.
+    const onHash = () => {
+      if (!isArFallback()) return
+      markArViewerFailed()
+      setArFailed(true)
+      checkSoon()
     }
     el.addEventListener('load', onLoad)
     el.addEventListener('error', onError)
     el.addEventListener('ar-status', onStatus)
+    window.addEventListener('hashchange', onHash)
     if (el.loaded) onLoad()
     // AR support is worked out asynchronously; look again once it has settled.
-    const late = window.setTimeout(check, 1500)
+    const late = [500, 1500, 4000].map((ms) => window.setTimeout(check, ms))
     return () => {
       el.removeEventListener('load', onLoad)
       el.removeEventListener('error', onError)
       el.removeEventListener('ar-status', onStatus)
-      window.clearTimeout(late)
+      window.removeEventListener('hashchange', onHash)
+      late.forEach((id) => window.clearTimeout(id))
     }
   }, [el])
 
   return {
     model,
     lib,
+    /*
+     * Chrome on Android opens the camera view right in the page (WebXR), with no
+     * hand-off to another app. Google's AR viewer is the backup for phones
+     * without it, and is left out once it has failed in this tab.
+     */
+    arModes: arFailed && arViewerFailed() ? 'webxr quick-look' : 'webxr scene-viewer quick-look',
     attempt,
     loaded,
     canAR,
@@ -71,6 +100,7 @@ export function useDishModel(model: DishModel | undefined) {
     widthCm,
     setEl: (node: HTMLElement | null) => setEl(node as ModelViewerElement | null),
     activate: () => {
+      rememberArDish(dishId)
       el?.activateAR().catch(() => setArFailed(true))
     },
     retry: () => {
@@ -110,7 +140,7 @@ export function DishModelView({
           poster={model.poster ? modelUrl(model.poster) : undefined}
           alt={t.model3dAlt(dish.name[lang])}
           ar
-          ar-modes="scene-viewer webxr quick-look"
+          ar-modes={state.arModes}
           ar-scale="fixed"
           ar-placement="floor"
           camera-controls
@@ -175,6 +205,7 @@ function Note({ icon: Icon, children }: { icon: typeof Box; children: ReactNode 
 export function ViewOnTable({ state, lang }: { state: DishModelState; lang: Lang }) {
   const t = ui(lang)
   const handheld = useMemo(isHandheld, [])
+  const android = useMemo(isAndroid, [])
   const { lib, loaded, canAR, arFailed, widthCm } = state
   const ready = loaded && canAR
 
@@ -201,6 +232,18 @@ export function ViewOnTable({ state, lang }: { state: DishModelState; lang: Lang
           )}
           {ready ? t.viewOnTable : t.preparing3d}
         </button>
+      ) : arFailed && android ? (
+        <Note icon={TriangleAlert}>
+          {t.arFailedAndroid}
+          <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-semibold text-zellige">
+            <a href={PLAY_SERVICES_FOR_AR} target="_blank" rel="noopener" className="underline underline-offset-2">
+              {t.getArServices}
+            </a>
+            <button type="button" onClick={retryAr} className="underline underline-offset-2">
+              {t.retry}
+            </button>
+          </span>
+        </Note>
       ) : (
         <Note icon={handheld ? Rotate3d : Smartphone}>
           {arFailed ? t.arFailed : handheld ? t.noAr : t.arDesktop}
