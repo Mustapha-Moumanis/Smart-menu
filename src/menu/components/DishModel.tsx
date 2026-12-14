@@ -1,5 +1,5 @@
 import { Box, LoaderCircle, Rotate3d, Ruler, ScanLine, Smartphone, TriangleAlert } from 'lucide-react'
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Category, Dish, DishModel, Lang } from '../../data/menu'
 import {
   PLAY_SERVICES_FOR_AR,
@@ -21,6 +21,9 @@ import { DishImage } from './decor'
  * Loads model-viewer and follows one dish model: loading, whether this phone
  * can open the camera view, and the model's real width.
  */
+/** Coming back from Google's AR viewer sooner than this means it didn't open. */
+const BOUNCE_MS = 3000
+
 export function useDishModel(model: DishModel | undefined, dishId: string) {
   const [lib, setLib] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
@@ -29,6 +32,39 @@ export function useDishModel(model: DishModel | undefined, dishId: string) {
   const [canAR, setCanAR] = useState(false)
   const [arFailed, setArFailed] = useState(arViewerFailed)
   const [widthCm, setWidthCm] = useState<number | null>(null)
+  const stopWatch = useRef<(() => void) | null>(null)
+
+  useEffect(() => () => stopWatch.current?.(), [])
+
+  /*
+   * Google's AR viewer is a separate app. When it can't run on the phone (AR
+   * missing, or a broken Google app) it closes again at once and the guest is
+   * back here after a blink. A real look at the dish takes far longer, so a
+   * quick return counts as a failure.
+   */
+  const watchForBounce = () => {
+    stopWatch.current?.()
+    let hiddenAt = 0
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now()
+        return
+      }
+      if (hiddenAt && Date.now() - hiddenAt < BOUNCE_MS) {
+        markArViewerFailed()
+        setArFailed(true)
+      }
+      stop()
+    }
+    const giveUp = window.setTimeout(() => hiddenAt || stop(), 5000)
+    const stop = () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.clearTimeout(giveUp)
+      stopWatch.current = null
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    stopWatch.current = stop
+  }
 
   useEffect(() => {
     if (!model) return
@@ -101,6 +137,7 @@ export function useDishModel(model: DishModel | undefined, dishId: string) {
     setEl: (node: HTMLElement | null) => setEl(node as ModelViewerElement | null),
     activate: () => {
       rememberArDish(dishId)
+      if (isAndroid()) watchForBounce()
       el?.activateAR().catch(() => setArFailed(true))
     },
     retry: () => {

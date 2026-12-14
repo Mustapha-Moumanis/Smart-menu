@@ -78,9 +78,10 @@ install:
 
 Android needs **Google Play Services for AR** (free on the Play Store; the
 phone must be on [Google's list](https://developers.google.com/ar/devices)).
-If the camera view can't open, the guest comes back to the same dish with a
-link to install it and a **Try again** button, rather than the page reloading
-in a loop.
+If the camera view can't open (including Google's viewer closing again at
+once, which some phones and Google app versions do), the guest comes back to
+the same dish with a link to install it and a **Try again** button, rather
+than the page bouncing in a loop.
 
 The guest can move and turn the dish on the table but not resize it
 (`ar-scale="fixed"`). This runs on [model-viewer](https://github.com/google/model-viewer)
